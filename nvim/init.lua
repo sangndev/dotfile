@@ -67,7 +67,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 })
 
 -- ------------------------------------------------------------
--- Packages installation
+-- Plugins installation
 -- ------------------------------------------------------------
 -- Git
 vim.pack.add({ "https://github.com/lewis6991/gitsigns.nvim" })
@@ -99,6 +99,8 @@ if vim.fn.executable("make") == 1 then
 end
 -- Syntax highlighting
 vim.pack.add({ { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" } })
+-- Autocomplete
+vim.pack.add({ "https://github.com/saghen/blink.cmp", "https://github.com/saghen/blink.lib", "https://github.com/rafamadriz/friendly-snippets" })
 
 -- ------------------------------------------------------------
 -- Colorscheme
@@ -166,6 +168,42 @@ require("git-conflict").setup({
 -- ------------------------------------------------------------
 -- Lsp & Autocompletion
 -- ------------------------------------------------------------
+
+-- Autocompletion
+local cmp = require('blink.cmp')
+cmp.setup({
+  keymap = {
+    preset = "none",
+    ["<C-o>"] = { "show", "show_documentation", "hide_documentation" },
+    ["<C-e>"] = { "hide", "fallback" },
+    ["<CR>"] = { "accept", "fallback" },
+
+    ["<C-l>"] = { "snippet_forward", "fallback" },
+    ["<C-h>"] = { "snippet_backward", "fallback" },
+
+    ["<C-p>"] = { "select_prev", "fallback_to_mappings" },
+    ["<C-n>"] = { "select_next", "fallback_to_mappings" },
+
+    ["<C-u>"] = { "scroll_documentation_up", "fallback" },
+    ["<C-d>"] = { "scroll_documentation_down", "fallback" },
+
+    ["<C-k>"] = { "show_signature", "hide_signature", "fallback" },
+  },
+  completion = {
+    accept = { auto_brackets = { enabled = false } },
+    menu = {
+      border = "rounded",
+      draw = {
+        treesitter = { "lsp" },
+      },
+    },
+    documentation = { auto_show = true, auto_show_delay_ms = 250, window = { border = "rounded" } },
+  },
+  fuzzy = { implementation = "lua" },
+  signature = { enabled = true, window = { border = "rounded", show_documentation = false } }
+})
+
+-- Lsp
 vim.diagnostic.config({
   update_in_insert = false,
   severity_sort = true,
@@ -234,15 +272,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
       mode = mode or "n"
       vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = "LSP: " .. desc })
     end
-    -- Trigger completion
-    map("<C-o>", "<C-x><C-o>", "Open omnifunc completion", "i")
-    vim.keymap.set("i", "<CR>", function()
-      if vim.fn.pumvisible() == 1 then
-        return "<C-y>"
-      end
-      return "<CR>"
-    end, { expr = true })
-
     map("gd", vim.lsp.buf.definition, "[G]o to [D]efinition")
     map("<leader>q", vim.diagnostic.setloclist, "[L]ist [D]iagnostics")
     map("]d", function()
