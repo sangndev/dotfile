@@ -1,8 +1,10 @@
 customCommands:
-  - key: 'C'
-    context: 'global'
+  - key: "C"
     command: "czg"
-    output: terminal
+    description: "commit with commitizen"
+    context: "files"
+    loadingText: "opening commitizen commit tool"
+    subprocess: true
   - key: 'n'
     context: 'localBranches'
     prompts:
